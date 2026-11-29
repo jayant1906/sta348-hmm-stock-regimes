@@ -225,14 +225,17 @@ The average relative difference across parameters with nonzero true values was a
 The estimated transition matrix was extremely similar to the true simulated transition matrix as seen in Appendix 1.5.
 The largest difference between the estimated and true transition matrix occured in the bear-regime transitions where $$A_{\text{bear,bear}} = 0.920\quad \text{vs.} \quad\hat{A}_{\text{bear,bear}} = 0.902 \tag{13}$$.
 This is an underestimation of 1.77 percentage points. which is negligible. The diagonal entries were also estimated accurately:
-- **Bull:** (0.949) estimated versus (0.950) true
-- **Bear:** (0.902) estimated versus (0.920) true
-- **Sideways:** (0.942) estimated versus (0.940) true
+
+- **Bull:** \(0.949\) estimated versus \(0.950\) true
+- **Bear:** \(0.902\) estimated versus \(0.920\) true
+- **Sideways:** \(0.942\) estimated versus \(0.940\) true
 
 Using the expected time per regime formula we also obtained accurate results for the number of consecutive days spent in regime $i$.
+
 - **Bull:** 20.00 true days versus 19.64 estimated days
 - **Bear:** 12.50 true days versus 10.23 estimated days
 - **Sideways:** 16.67 true days versus 17.34 estimated days
+
 The model captured the transition matrix and regime persistence well, although it slightly underestimated the duration of bear regimes (18.2% difference).
 
 Overall, the HMM recovered the hidden regimes and estimated the parameters highly accurately. There were however some mis-classifications near regime changes
