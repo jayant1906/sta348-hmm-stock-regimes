@@ -5,7 +5,7 @@ date: "`r Sys.Date()`" #
 output:
   pdf_document:
       number_sections: true
-linestretch: 2
+linestretch: 1.5
 ---
 
 ```{=tex}
@@ -56,13 +56,13 @@ A markov chain models transition between states under the assumption of the Mark
 $$
 P(X_{t+1}=j\mid X_t=i,\ldots,X_0)
 =
-P(X_{t+1}=j\mid X_t=i)
+P(X_{t+1}=j\mid X_t=i) \tag{3}
 $$
 The transition probabilties are modelled by the transition matrix (P) which is defined as:
 $$
 P_{ij}=P(X_{t+1}=j\mid X_t=i),
 \qquad
-\sum_j P_{ij}=1.
+\sum_j P_{ij}=1. \tag{4}
 $$
 For the purpose of this project, we will be using a finite state, time-homogeneous Markov chain. The states in the Markov Chain will represent stock market regimes i.e. bull, bear and sideways (finite-state Markov chain).
 The transition matrix for our project will define the probabilities of moving between these states over time.
@@ -82,7 +82,7 @@ Hidden Markov Models have three main components:
 
 These three components together define a Hidden Markov Model:
 \[
-\lambda = (A, B, \pi).
+\lambda = (A, B, \pi). \tag{1}
 \]
 
 Visually, the Hidden Markov Model looks as follows:
@@ -131,7 +131,7 @@ Since stock market returns are continuous observations, our project models the e
 In the Gaussian distribution each hidden state i.e. market regime has a mean and variance.
 The use of the Gaussian emission distribution for hidden states is defined mathematically as:
 \[
-Y_t \mid X_t=i \sim \mathcal{N}(\mu_i,\sigma_i^2)
+Y_t \mid X_t=i \sim \mathcal{N}(\mu_i,\sigma_i^2) \tag{2}
 \]
 
 \begin{itemize}
@@ -162,9 +162,9 @@ model parameters were known, therefore the performance of the model was evaluate
 
 ### Simulation setup
 We simulated a sequence of 2000 daily stock market returns with a time-homogenous Markov Chain which served as the 'ground truth' for our investigation.
-The sample space for the simulation was $$S = \{0,1,2\}$$ corresponding to: bull, bear and sideways respectively.
-The initial distirbution $\pi$ was uniform i.e. $$\pi = \left(\frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right).$$
-Subsequent states were generated using the transition matrix $A$ in Appendix __.
+The sample space for the simulation was $$S = \{0,1,2\} \tag{5}$$ corresponding to: bull, bear and sideways respectively.
+The initial distirbution $\pi$ was uniform i.e. $$\pi = \left(\frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right) \tag{6}.$$
+Subsequent states were generated using the transition matrix $A$ in Appendix 1.5.
 The transition matrix was chosen to reflect the persistent nature of stock market regimes. 
 Zakamulin (2023) found that bull and bear markets lasted an average of 25 and 17 months, respectively.
 To highlight the phenomenon where market regimes tend to last for long, we assigned higher probabilites to the diagonal entries of the transition matrix.
@@ -172,25 +172,71 @@ Let $D_i$ be the number of consecutive days spent in regime i. Note that the pro
 $$
 D_i \sim \text{Geometric}(1-A_{ii})
 \quad \text{and} \quad
-E[D_i]=\frac{1}{1-A_{ii}}
+E[D_i]=\frac{1}{1-A_{ii}} \tag{7}
 $$
 Daily stock market returns were then generated based on the hidden state sequence using Gaussian Emissions.
-The mean and variance assosciated with each market regime is given in Appendix __.
+The mean and variance assosciated with each market regime is given in Appendix 1.1.
 $$
 Y_t=\mu_{X_t}+\sigma_{X_t}Z_t,
-\qquad Z_t\overset{\text{i.i.d.}}{\sim}\mathcal{N}(0,1)
+\qquad Z_t\overset{\text{i.i.d.}}{\sim}\mathcal{N}(0,1) \tag{8}
 $$
 10 3-state Gaussians HMMs were then fitted to the simulated returns using random initializations. Each model estimated its parameters using the Baum-Welch algorithim.
 The parameters being estimated were: transition matrix $A$, initial state distribution $\pi$, mean $\mu_i$ and variances $\sigma_i^2$.
 The model with the highest log-likelihood i.e. best-fit to the simulated returns was selected.
 $$
-\hat{\lambda}=\arg\max_{\lambda} f(Y_{1:T}\mid\lambda)
+\hat{\lambda}=\arg\max_{\lambda} f(Y_{1:T}\mid\lambda) \tag{9}
 $$
 The Viterbi algorithm was then used for hidden-state recovery:
 $$
 \hat{X}_{1:T}=\arg\max_{x_{1:T}}
-P(X_{1:T}=x_{1:T}\mid Y_{1:T},\hat{\lambda})
+P(X_{1:T}=x_{1:T}\mid Y_{1:T},\hat{\lambda}) \tag{10}
 $$
+
+### Results and Interpretation
+The performance of the fitted HMM was evaluated by its ability to recover the true hidden state sequence and model parameters.
+The proportion of correctly identified market regimes was calculated as:
+$$
+\text{Accuracy}=\frac{1}{T}\sum_{t=1}^{T}
+\mathbf{1}\{\hat{X}_t=X_t\} \tag{11}
+$$
+where $\hat{X}_t$ and $X_t$ represent the predicted and true market regimes at time $t$, respectively.
+The best performing model had an accuracy of 0.9205 or 92.05% i.e. 1841 out of 2000 observations. This is reflected in the diagonal entries of the confusion matrix (correct entries) in Appendix 1.4.
+The sideways regime was identified most accurately with 785/813 correct observation.
+The bull and bear regimes were also identified accurately with 630/710 and 426/477 correct detections, however some bull regimes were wrongly classified as bear, and some bear regimes were mainly classified as sideways.
+Overall, the confusion matrix has less off-diagonal values which indicates that the model captured the market regimes accurately.
+The few mis-classifications most likely occured at times when there was a transition between regimes. This phenomenon is evidenced by the true-versus-predicted state plot in Appendix 1.3.
+The highest error-rate for the models occurs near transition points (27.9%) than at stable periods (3.4%). This can be attributed to overlapping emission distributions and the difficulty of identifying the exact timing of regime transitions.
+
+In addition to recovering the hidden states, the model also estimated the underlying HMM parameters: transition matrix $A$, initial state distribution $\pi$, mean $\mu_i$ and variances $\sigma_i^2$.
+The estimated means and variances were very close to the true values (Appendix 1.1):
+
+$$
+\begin{array}{c|cc|cc}
+& \multicolumn{2}{c|}{\text{Mean}} & \multicolumn{2}{c}{\text{Variance}} \\
+\text{Regime} & \mu_i & \hat{\mu}_i & \sigma_i^2 & \hat{\sigma}_i^2 \\
+\hline
+\text{Bull} & 0.00500 & 0.00522 & 2.50\times10^{-5} & 2.483\times10^{-5} \\
+\text{Bear} & -0.00500 & -0.00482 & 1.00\times10^{-4} & 1.053\times10^{-4} \\
+\text{Sideways} & 0 & -0.000014 & 4.00\times10^{-6} & 3.948\times10^{-6}
+\end{array} \tag{12}
+$$
+The average relative difference across parameters with nonzero true values was approximately 3.1% which is negligible, thus indicating close agreement between the estimated and true emission parameters.
+
+The estimated transition matrix was extremely similar to the true simulated transition matrix as seen in Appendix 1.5.
+The largest difference between the estimated and true transition matrix occured in the bear-regime transitions where $$A_{\text{bear,bear}} = 0.920\quad \text{vs.} \quad\hat{A}_{\text{bear,bear}} = 0.902 \tag{13}$$.
+This is an underestimation of 1.77 percentage points. which is negligible. The diagonal entries were also estimated accurately:
+- **Bull:** (0.949) estimated versus (0.950) true
+- **Bear:** (0.902) estimated versus (0.920) true
+- **Sideways:** (0.942) estimated versus (0.940) true
+
+Using the expected time per regime formula we also obtained accurate results for the number of consecutive days spent in regime $i$.
+- **Bull:** 20.00 true days versus 19.64 estimated days
+- **Bear:** 12.50 true days versus 10.23 estimated days
+- **Sideways:** 16.67 true days versus 17.34 estimated days
+The model captured the transition matrix and regime persistence well, although it slightly underestimated the duration of bear regimes (18.2% difference).
+
+Overall, the HMM recovered the hidden regimes and estimated the parameters highly accurately. There were however some mis-classifications near regime changes
+and the model slightly underestimated the duration of the bear regimes.
 
 
 
@@ -217,11 +263,41 @@ Method& {Est} (SE)    &{Est} (SE) \\    %  95\% CI \hspace{0.5cm}  95\% CI
 
 # Conclusion 
 
+# Appendix
+
+## Simulated-study figures
+
+![Appendix 1.1: Simulated returns by true regime.](figures/returns_by_true_regime.png){width=100%}
+
+This figure shows the simulated daily returns grouped by their true underlying market regime.
+
+![Appendix 1.2: Simulated returns by predicted regime.](figures/returns_by_predicted_regime.png){width=100%}
+
+This figure shows the same returns grouped according to the regimes predicted by the fitted HMM.
+
+![Appendix 1.3: True versus predicted hidden states.](figures/true_vs_predicted_states.png){width=100%}
+
+This figure compares the true and predicted regime sequences over time, highlighting classification errors and regime transitions.
+
+![Appendix 1.4: Confusion matrix for true and predicted regimes.](figures/confusion_matrix.png){width=65%}
+
+This figure summarizes the number of correct classifications and misclassifications for each true and predicted regime.
+
+![Appendix 1.5: True and estimated transition matrices.](figures/transition_matrices.png){width=100%}
+
+This figure compares the transition probabilities used to simulate the data with those estimated by the HMM.
+
 # References
 
 Borst, David. “Detecting Market Regimes: Hidden Markov Model.” *Medium*, 26 Aug. 2025, [https://datadave1.medium.com/detecting-market-regimes-hidden-markov-model-2462e819c72e](https://datadave1.medium.com/detecting-market-regimes-hidden-markov-model-2462e819c72e).
 
 Hayes, Adam. “Sideways Markets Explained: Trading Tactics and Benefits.” *Investopedia*, 21 May 2026, [https://www.investopedia.com/terms/s/sidewaysmarket.asp](https://www.investopedia.com/terms/s/sidewaysmarket.asp).
+
+Maheu, John M., and Thomas H. McCurdy. “Identifying Bull and Bear Markets in Stock Returns.” *Journal of Business & Economic Statistics*, vol. 18, no. 1, 2000, pp. 100–112. [https://doi.org/10.1080/07350015.2000.10524851](https://doi.org/10.1080/07350015.2000.10524851).
+
+Kristensen, Nils August Maegaard, and Jens Bastian Arildsen. *Dynamic Asset Allocation with Regime-Switching Models*. Copenhagen Business School, 2025. [https://research-api.cbs.dk/ws/portalfiles/portal/119276445/2122043_Dynamic_Asset_Allocation_with_Regime_Switching_Models.pdf](https://research-api.cbs.dk/ws/portalfiles/portal/119276445/2122043_Dynamic_Asset_Allocation_with_Regime_Switching_Models.pdf).
+
+Zakamulin, Valeriy. “Revisiting the Duration Dependence in the US Stock Market Cycles.” *Applied Economics*, vol. 55, no. 4, 2023, pp. 357–368. [https://doi.org/10.1080/00036846.2022.2089344](https://doi.org/10.1080/00036846.2022.2089344).
 
 The MathWorks, Inc. (n.d.). *Hidden Markov models (HMM).* MATLAB & Simulink. Retrieved November 16, 2026, from [https://es.mathworks.com/help/stats/hidden-markov-models-hmm.html](https://es.mathworks.com/help/stats/hidden-markov-models-hmm.html)
 
