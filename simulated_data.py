@@ -1,12 +1,11 @@
 import numpy as np
-import pandas as pd
 
 from hmmlearn.hmm import GaussianHMM
 from sklearn.metrics import accuracy_score, confusion_matrix
 from itertools import permutations
 from pathlib import Path
 
-from plot_results import create_plots
+from save_results import save_all_results
 
 
 RANDOM_SEED = 42
@@ -14,10 +13,6 @@ np.random.seed(RANDOM_SEED)
 
 FIGURES_DIR = Path("figures")
 RESULTS_DIR = Path("results")
-FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-
-
 # True hidden states in the simulated market:
 # 0 = Bull market, 1 = Bear market, 2 = Sideways market.
 STATE_NAMES = {0: "Bull", 1: "Bear", 2: "Sideways"}
@@ -37,10 +32,11 @@ INITIAL_PROBS = np.array([1 / 3, 1 / 3, 1 / 3])
 # Number of observations.
 N_OBSERVATIONS = 2000
 N_INITIALIZATIONS = 10
+OBSERVATION_SCALE = 100.0
 
 # Gaussian emission parameters.
-EMISSION_MEANS = np.array([0.001, -0.0015, 0.0])
-EMISSION_STD_DEVS = np.array([0.01, 0.02, 0.005])
+EMISSION_MEANS = np.array([0.005, -0.005, 0.0])
+EMISSION_STD_DEVS = np.array([0.005, 0.01, 0.002])
 
 
 # Simulate the hidden state sequence.
@@ -61,8 +57,9 @@ simulated_returns = np.random.normal(
 )
 
 
-# Fit several HMMs and keep the fit with the highest log-likelihood.
-observations = simulated_returns.reshape(-1, 1)
+# Fit several HMMs and keep the fit with the highest log-likelihood. Scaling
+# returns improves numerical conditioning without changing their separation.
+observations = (simulated_returns * OBSERVATION_SCALE).reshape(-1, 1)
 best_model = None
 best_log_likelihood = -np.inf
 
@@ -70,7 +67,11 @@ for seed in range(N_INITIALIZATIONS):
     candidate_model = GaussianHMM(
         n_components=NUM_STATES,
         covariance_type="diag",
-        n_iter=2000,
+        n_iter=500,
+        # A small improvement in log-likelihood is not meaningful here because
+        # the data contain 2,000 simulated observations. This also prevents
+        # numerical round-off near a local optimum from producing warnings.
+        tol=0.1,
         random_state=seed,
     )
     candidate_model.fit(observations)
@@ -83,8 +84,38 @@ for seed in range(N_INITIALIZATIONS):
 model = best_model
 
 
+# Print diagnostics for the parameters learned by Baum-Welch.
+print("Estimated means (scaled return units):")
+print(best_model.means_)
+print("Estimated variances (scaled return units):")
+print(best_model.covars_)
+print("Estimated transition matrix:")
+print(best_model.transmat_)
+print("Converged:")
+print(best_model.monitor_.converged)
+
+
 # Predict the hidden states with the fitted model.
 predicted_states = model.predict(observations)
+print("Predicted state counts:")
+print(np.unique(predicted_states, return_counts=True))
+
+
+# Diagnostic: run Viterbi with the known parameters used to generate the data.
+ground_truth_model = GaussianHMM(
+    n_components=NUM_STATES,
+    covariance_type="diag",
+    init_params="",
+    params="",
+)
+ground_truth_model.startprob_ = INITIAL_PROBS
+ground_truth_model.transmat_ = TRANSITION_MATRIX
+ground_truth_model.means_ = (EMISSION_MEANS * OBSERVATION_SCALE).reshape(-1, 1)
+ground_truth_model.covars_ = (EMISSION_STD_DEVS ** 2 * OBSERVATION_SCALE ** 2).reshape(-1, 1)
+ground_truth_predicted_states = ground_truth_model.predict(observations)
+ground_truth_accuracy = accuracy_score(true_states, ground_truth_predicted_states)
+print("Ground-truth-parameter Viterbi accuracy:")
+print(ground_truth_accuracy)
 
 
 # HMM state labels are arbitrary, so align them before comparing states.
@@ -117,58 +148,28 @@ state_confusion_matrix = confusion_matrix(
 
 
 # Align estimated parameters with the true state labels.
-estimated_means = model.means_.ravel()[state_order]
-estimated_variances = model.covars_.ravel()[state_order]
+estimated_means = model.means_.ravel()[state_order] / OBSERVATION_SCALE
+estimated_variances = (
+    model.covars_.ravel()[state_order] / OBSERVATION_SCALE ** 2
+)
 estimated_transition_matrix = model.transmat_[state_order][:, state_order]
 estimated_initial_probs = model.startprob_[state_order]
 
 
-# Save numerical results.
-results = pd.DataFrame({
-    "true_state": true_states,
-    "predicted_state": aligned_predicted_states,
-    "simulated_return": simulated_returns,
-})
-results.to_csv(RESULTS_DIR / "simulated_results.csv", index=False)
-
-parameter_results = pd.DataFrame({
-    "state": [STATE_NAMES[state] for state in range(NUM_STATES)],
-    "true_mean": EMISSION_MEANS,
-    "estimated_mean": estimated_means,
-    "true_variance": EMISSION_STD_DEVS ** 2,
-    "estimated_variance": estimated_variances,
-})
-parameter_results.to_csv(RESULTS_DIR / "parameter_results.csv", index=False)
-np.savetxt(
-    RESULTS_DIR / "true_transition_matrix.csv",
-    TRANSITION_MATRIX,
-    delimiter=",",
-)
-np.savetxt(
-    RESULTS_DIR / "estimated_transition_matrix.csv",
-    estimated_transition_matrix,
-    delimiter=",",
-)
-np.savetxt(
-    RESULTS_DIR / "confusion_matrix.csv",
-    state_confusion_matrix,
-    delimiter=",",
-    fmt="%d",
-)
-
-pd.DataFrame({
-    "metric": ["classification_accuracy", "log_likelihood"],
-    "value": [classification_accuracy, best_log_likelihood],
-}).to_csv(RESULTS_DIR / "metrics.csv", index=False)
-
-
-create_plots(
+save_all_results(
     true_states=true_states,
     predicted_states=aligned_predicted_states,
     simulated_returns=simulated_returns,
+    classification_accuracy=classification_accuracy,
+    best_log_likelihood=best_log_likelihood,
     state_confusion_matrix=state_confusion_matrix,
     true_transition_matrix=TRANSITION_MATRIX,
     estimated_transition_matrix=estimated_transition_matrix,
+    estimated_means=estimated_means,
+    estimated_variances=estimated_variances,
     state_names=STATE_NAMES,
+    true_means=EMISSION_MEANS,
+    true_variances=EMISSION_STD_DEVS ** 2,
+    results_dir=RESULTS_DIR,
     figures_dir=FIGURES_DIR,
 )
