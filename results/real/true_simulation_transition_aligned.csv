@@ -1,0 +1,4 @@
+from_state,High vol / negative,Medium vol / positive,Low vol / positive
+High vol / negative,0.92,0.04,0.04
+Medium vol / positive,0.03,0.94,0.03
+Low vol / positive,0.02,0.03,0.95
