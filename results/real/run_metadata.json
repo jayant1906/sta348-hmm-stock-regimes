@@ -1,0 +1,43 @@
+{
+  "ticker": "AAPL",
+  "requested_start": "2010-01-01",
+  "requested_end_exclusive": "2026-01-01",
+  "first_price_date": "2010-01-04",
+  "last_price_date": "2025-12-31",
+  "observations": 4023,
+  "source": "Yahoo Finance adjusted close",
+  "restarts": 10,
+  "initialization_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "max_iter": 500,
+  "tol": 0.1,
+  "covariance_type": "diag",
+  "covars_prior": 0.01,
+  "covars_weight": 1.0,
+  "implementation": "log",
+  "algorithm": "viterbi",
+  "observation_scale": 100.0,
+  "sideways_bps": 5.0,
+  "conventional_labels_supported": false,
+  "labels": {
+    "2": "Low vol / positive",
+    "0": "Medium vol / positive",
+    "1": "High vol / negative"
+  },
+  "stationary_unique": true,
+  "most_persistent_regime": "Low vol / positive",
+  "total_regime_changes": 132,
+  "preferred_AIC_states": 4,
+  "preferred_BIC_states": 3,
+  "simulation_comparison": "Simulation true and fitted comparisons saved; alignment: ascending emission-mean rank (not semantic equivalence); ascending emission-mean rank (not semantic equivalence)"
+}

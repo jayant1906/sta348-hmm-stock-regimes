@@ -1,0 +1,22 @@
+AAPL Gaussian HMM: 2010-01-04 to 2025-12-31
+4023 daily log returns; all reported return units are decimals.
+Conventional directional labels supported by heuristic: False.
+Most persistent: Low vol / positive.
+Model selection: AIC favors 4 states; BIC favors 3 states.
+Three states retained for the specified project analysis regardless of model selection.
+Unique stationary distribution: True.
+Regime visits include boundary-censored runs; complete-run averages also exported.
+Event windows are descriptive only; no causal attribution or external event verification is performed by this script.
+Viterbi states and posterior probabilities are full-sample inferences, not trading forecasts.
+Ground-truth states unavailable: accuracy and confusion matrix are not applicable.
+Simulation true and fitted comparisons saved; alignment: ascending emission-mean rank (not semantic equivalence); ascending emission-mean rank (not semantic equivalence)
+
+ state_id                 regime  emission_mean  emission_variance  emission_std  initial_probability  persistence  expected_duration  stationary_probability  empirical_mean  empirical_variance  empirical_std  trading_days  empirical_probability  visits  entries  exits  empirical_avg_duration  complete_visits  complete_avg_duration
+        0     Low vol / positive       0.002042           0.000090      0.009468         1.000000e+00     0.921032          12.663392                0.463850        0.001925            0.000089       0.009436          1838               0.456873      49       48     48               37.510204               47              37.914894
+        1    High vol / negative      -0.004579           0.001857      0.043090         2.377804e-72     0.807718           5.200695                0.052289       -0.007898            0.002558       0.050580           126               0.031320      15       15     15                8.400000               15               8.400000
+        2 Medium vol / near-zero       0.000461           0.000359      0.018951         2.739056e-20     0.903521          10.364947                0.483861        0.000584            0.000374       0.019347          2059               0.511807      63       63     63               32.682540               63              32.682540
+
+ states  log_likelihood  parameters           AIC           BIC  selected_seed  converged_restarts  total_restarts
+      2    10941.218807           7 -21868.437615 -21824.339133             15                  20              20
+      3    11001.746455          14 -21975.492911 -21887.295946             14                  20              20
+      4    11037.315011          23 -22028.630021 -21883.735008              2                  20              20

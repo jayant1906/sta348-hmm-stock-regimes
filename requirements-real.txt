@@ -1,0 +1,7 @@
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+matplotlib>=3.7
+hmmlearn>=0.3.3,<0.4
+yfinance>=0.2.54
+threadpoolctl>=3.1
