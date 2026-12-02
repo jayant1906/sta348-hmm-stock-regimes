@@ -7,6 +7,7 @@ output:
     number_sections: true
     keep_tex: true
 header-includes: |
+  \usepackage{float}
   \usepackage{listings}
   \lstset{
     basicstyle=\ttfamily\scriptsize,
@@ -18,7 +19,7 @@ header-includes: |
       {±}{{$\pm$}}1
       {∞}{{$\infty$}}1
   }
-linestretch: 1.5
+linestretch: 1.4
 ---
 
 ```{=tex}
@@ -260,14 +261,25 @@ Unlike the simulated study, the true market regimes are unknown, and therefore t
 ### Real Data Setup
 We applied a Gaussian Hidden Markov Model to the daily adjusted prices for Apple Inc. (AAPL) from January 4th 2010 to December 31st 2025 as seen in Appendices 1.7 and 1.8.
 This data was obtained from Yahoo Finance giving us 4025 observations. We used adjusted closing prices to account for phenonmenon such as stock splits and dividends.
-Daily log returns were calculated using: $$R_t=\log\left(\frac{P_t}{P_{t-1}}\right),$$ $$P_{t}$$ is the adjusted closing price on day $$t$$.
+Daily log returns were calculated using:
+
+\[
+R_t=\log\left(\frac{P_t}{P_{t-1}}\right),
+\]
+
+where \(P_t\) is the adjusted closing price on day \(t\).
 The daily log returns were the 'observed emissions' in the HMM. Unlike the simulation study, the true regimes in the data are unknown, and thus cannot be evaluated using classification accuracy and conusion matrix scores.
 Therefore, we evaluated the results using estimated mean returns, variances, and transition probabilities.
 
 ### Data Preparation and Model Fitting
 To prepare the data, the adjusted closing prices were sorted by trading date and then cleaned (duplicate dates, missing values, and negative prices).
-Each return was then modelled according to the hidden market regime: $$R_t \mid S_t=i \sim \mathcal{N}(\mu_i,\sigma_i^2)$$
-$$S_t$$ is the unobserved regime at time $$t$$ and $$\mu_i$$ and $$\sigma_i^2$$ are the parameters of the Gaussian distribution associated with regime $$i$$.
+Each return was then modelled according to the hidden market regime:
+
+\[
+R_t \mid S_t=i \sim \mathcal{N}(\mu_i,\sigma_i^2),
+\]
+
+where \(S_t\) is the unobserved regime at time \(t\), and \(\mu_i\) and \(\sigma_i^2\) are the parameters of the Gaussian distribution associated with regime \(i\).
 The hidden regimes were assumed to follow a time-homogeneous Markov chain. We fitted a 3-state Gaussian HMM to Apple log returns. After testing multiple initializations, the model with the highest log-likelihood was chosen.
 The Baum-Welch algorithm estimated the HMM parameters by maximizing the likelihood of the observed returns:
 $$
@@ -287,11 +299,13 @@ These emission parameters were estimated by the Baum-Welch algorithm during the 
 - **State 0 (medium-volatility positive):** Mean daily return \(=0.000577\); standard deviation \(=0.01847\).
 - **State 1 (high-volatility negative):** Mean daily return \(=-0.004213\); standard deviation \(=0.04122\).
 - **State 2 (low-volatility positive):** Mean daily return \(=0.002049\); standard deviation \(=0.00926\).
+
 State 1 is bear-like because it combines negative returns with the highest volatility, as is indicative of a bear market.
 State 2 is bull-like because it has the largest positive return and lowest volatility, similar to bull markets. These interpretations are consistent with the findings of Maheu and McCurdy (2000), who characterized bull markets as high-return, low-volatility regimes and bear markets as low-return, high-volatility regimes.
 State 0 however has a positive mean return and intermediate volatility, which is not consistent with a sideways regime as the average return should be close to 0.
 
 The decoded price series in Appendix 1.11 shows when each estimated regime occurred throughout the AAPL sample using the Viterbi algorithm.
+
 - **Bear-like regime (State 1):** Appeared during relatively short periods of sharp decline, including early 2020, late 2018, and parts of 2022. It occurred for 135 trading days across 17 visits.
 - **Intermediate positive-return regime (State 0):** Appeared for 2,145 trading days.
 - **Bull-like regime (State 2):** Appeared for 1,743 trading days.
@@ -310,21 +324,24 @@ Both the matrices show similar patterns in terms of the persistency of regimes: 
 However, the individual values for each state differ slightly between the matrices. The absolute mean difference between all the 9 transition probabilities is 0.0435, however if we just consider the diagonal entries then the percentage increases to 0.065.
 This shows that the Viterbi sequence, although not the ground truth, shows slightly greater persistence than the HMM estimates.
 
-The expected duration of regime (i) is calculated as:
+The expected duration of regime \(i\) is calculated as:
 
 \[
 E[D_i]=\frac{1}{1-\hat{p}_{ii}}.
 \]
 
-Here, \(\hat{p}_{ii}\) is the estimated probability of remaining in regime (i) from one trading day to the next. A larger value of \(\hat{p}_{ii}\) indicates greater persistence and therefore a longer expected duration.
+Here, \(\hat{p}_{ii}\) is the estimated probability of remaining in regime \(i\) from one trading day to the next. A larger value of \(\hat{p}_{ii}\) indicates greater persistence and therefore a longer expected duration.
 According to the estimated transition matrix:
+
 - **Intermediate positive-return regime:** Approximately 9.78 trading days.
 - **Bear-like regime:** Approximately 5.25 trading days.
 - **Bull-like regime:** Approximately 11.40 trading days.
 According to the Viterbi empirical transition matrix:
+
 - **Intermediate positive-return regime:** Approximately 32.50 trading days.
 - **Bear-like regime:** Approximately 7.94 trading days.
 - **Bull-like regime:** Approximately 34.86 trading days.
+
 We can see that the estimated duration of the intermediate positive-return regime and the bull-like regime have been heavily underestimated by the HMM.
 This discrepancy suggests that the estimated transition matrix suggests more frequent switching than the viterbi-decoded sequence for regimes that show a positive return.
 
@@ -343,6 +360,7 @@ To further improve accuracy in real-world scenarios, we could make multiple impr
 - Include additional market variables, such as trading volume, interest rates, or other financial indicators.
 - Compare different numbers of hidden states using model-selection criteria and interpretability.
 - Use out-of-sample testing to evaluate whether the identified regimes have predictive value.
+
 These improvements could produce a more flexible model and provide a stronger assessment of whether HMMs can describe and predict changing market conditions.
 
 # Appendix
@@ -381,57 +399,83 @@ This figure compares the transition probabilities used to simulate the data with
 
 ## Real-data figures
 
-![Appendix 1.7: AAPL adjusted closing prices.](figures/real/01_stock_price.png){width=100%}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real/01_stock_price.png}
+\caption{Appendix 1.7: AAPL adjusted closing prices. This figure shows the adjusted closing price of AAPL from January 2010 through December 2025.}
+\end{figure}
 
-This figure shows the adjusted closing price of AAPL from January 2010 through December 2025.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real/02_daily_returns.png}
+\caption{Appendix 1.8: AAPL daily log returns. This figure shows the daily log returns calculated from consecutive adjusted closing prices.}
+\end{figure}
 
-![Appendix 1.8: AAPL daily log returns.](figures/real/02_daily_returns.png){width=100%}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/real/03_return_distribution.png}
+\caption{Appendix 1.9: Distribution of AAPL daily log returns. This figure displays the empirical distribution of the AAPL daily log returns and highlights the variation and extreme observations in the sample.}
+\end{figure}
 
-This figure shows the daily log returns calculated from consecutive adjusted closing prices.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/real/04_emission_distributions.png}
+\caption{Appendix 1.10: Estimated Gaussian emission distributions. This figure compares the observed return distribution with the Gaussian emission distributions estimated for the three hidden regimes.}
+\end{figure}
 
-![Appendix 1.9: Distribution of AAPL daily log returns.](figures/real/03_return_distribution.png){width=85%}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real/05_stock_price_by_regime.png}
+\caption{Appendix 1.11: AAPL price by decoded regime. This figure shows the AAPL price series coloured according to the regime assigned by the Viterbi algorithm.}
+\end{figure}
 
-This figure displays the empirical distribution of the AAPL daily log returns and highlights the variation and extreme observations in the sample.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real/06_returns_by_regime.png}
+\caption{Appendix 1.12: AAPL daily returns by decoded regime. This figure groups the daily returns according to their Viterbi-decoded regime, showing the differences in return behaviour across states.}
+\end{figure}
 
-![Appendix 1.10: Estimated Gaussian emission distributions.](figures/real/04_emission_distributions.png){width=85%}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/real/07_transition_matrix.png}
+\caption{Appendix 1.13: Estimated transition matrix. This figure displays the transition probabilities estimated by the HMM between the three hidden regimes.}
+\end{figure}
 
-This figure compares the observed return distribution with the Gaussian emission distributions estimated for the three hidden regimes.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/real/08_regime_durations.png}
+\caption{Appendix 1.14: Expected and empirical regime durations. This figure compares the model-implied expected duration of each regime with the average duration observed in the Viterbi-decoded sequence.}
+\end{figure}
 
-![Appendix 1.11: AAPL price by decoded regime.](figures/real/05_stock_price_by_regime.png){width=100%}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/real/09_stationary_distribution.png}
+\caption{Appendix 1.15: Stationary and empirical regime proportions. This figure compares the long-run regime proportions implied by the HMM with the proportions observed in the decoded sequence.}
+\end{figure}
 
-This figure shows the AAPL price series coloured according to the regime assigned by the Viterbi algorithm.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/real/10_aic_bic_comparison.png}
+\caption{Appendix 1.16: AIC and BIC model comparison. This figure compares AIC and BIC across models with different numbers of hidden states; lower values indicate a preferred model under the corresponding criterion.}
+\end{figure}
 
-![Appendix 1.12: AAPL daily returns by decoded regime.](figures/real/06_returns_by_regime.png){width=100%}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real/11_predicted_states.png}
+\caption{Appendix 1.17: Viterbi-decoded regime sequence. This figure shows the most likely hidden-regime sequence assigned to the AAPL returns by the Viterbi algorithm.}
+\end{figure}
 
-This figure groups the daily returns according to their Viterbi-decoded regime, showing the differences in return behaviour across states.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real/12_estimated_vs_empirical_transition_matrix.png}
+\caption{Appendix 1.18: Estimated versus empirical regime transitions. This figure compares the HMM-estimated transition probabilities with transition frequencies calculated from the Viterbi-decoded sequence.}
+\end{figure}
 
-![Appendix 1.13: Estimated transition matrix.](figures/real/07_transition_matrix.png){width=85%}
-
-This figure displays the transition probabilities estimated by the HMM between the three hidden regimes.
-
-![Appendix 1.14: Expected and empirical regime durations.](figures/real/08_regime_durations.png){width=85%}
-
-This figure compares the model-implied expected duration of each regime with the average duration observed in the Viterbi-decoded sequence.
-
-![Appendix 1.15: Stationary and empirical regime proportions.](figures/real/09_stationary_distribution.png){width=85%}
-
-This figure compares the long-run regime proportions implied by the HMM with the proportions observed in the decoded sequence.
-
-![Appendix 1.16: AIC and BIC model comparison.](figures/real/10_aic_bic_comparison.png){width=85%}
-
-This figure compares AIC and BIC across models with different numbers of hidden states; lower values indicate a preferred model under the corresponding criterion.
-
-![Appendix 1.17: Viterbi-decoded regime sequence.](figures/real/11_predicted_states.png){width=100%}
-
-This figure shows the most likely hidden-regime sequence assigned to the AAPL returns by the Viterbi algorithm.
-
-![Appendix 1.18: Estimated versus empirical regime transitions.](figures/real/12_estimated_vs_empirical_transition_matrix.png){width=100%}
-
-This figure compares the HMM-estimated transition probabilities with transition frequencies calculated from the Viterbi-decoded sequence.
-
-![Appendix 1.19: Simulation and real-data transition comparison.](figures/real/12_simulation_transition_comparison.png){width=100%}
-
-This figure compares the transition structures from the simulation study with the fitted transition structure from the real AAPL data.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real/12_simulation_transition_comparison.png}
+\caption{Appendix 1.19: Simulation and real-data transition comparison. This figure compares the transition structures from the simulation study with the fitted transition structure from the real AAPL data.}
+\end{figure}
 
 ## Code
 
