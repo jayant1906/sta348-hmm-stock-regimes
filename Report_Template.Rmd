@@ -265,6 +265,7 @@ Daily log returns were calculated using:
 
 \[
 R_t=\log\left(\frac{P_t}{P_{t-1}}\right),
+\tag{14}
 \]
 
 where \(P_t\) is the adjusted closing price on day \(t\).
@@ -273,24 +274,12 @@ Therefore, we evaluated the results using estimated mean returns, variances, and
 
 ### Data Preparation and Model Fitting
 To prepare the data, the adjusted closing prices were sorted by trading date and then cleaned (duplicate dates, missing values, and negative prices).
-Each return was then modelled according to the hidden market regime:
-
-\[
-R_t \mid S_t=i \sim \mathcal{N}(\mu_i,\sigma_i^2),
-\]
-
-where \(S_t\) is the unobserved regime at time \(t\), and \(\mu_i\) and \(\sigma_i^2\) are the parameters of the Gaussian distribution associated with regime \(i\).
+Each return was then modelled according to the hidden market regime using the Gaussian emission model in Equation (2). In this application, \(R_t\) is the observed daily log return and \(S_t\) is the unobserved regime at time \(t\); \(\mu_i\) and \(\sigma_i^2\) are the parameters of the Gaussian distribution associated with regime \(i\).
 The hidden regimes were assumed to follow a time-homogeneous Markov chain. We fitted a 3-state Gaussian HMM to Apple log returns. After testing multiple initializations, the model with the highest log-likelihood was chosen.
-The Baum-Welch algorithm estimated the HMM parameters by maximizing the likelihood of the observed returns:
-$$
-\hat{\lambda}=\arg\max_{\lambda}P(R_{1:T}\mid\lambda).
-$$
-Here, $$R_{1:T}$$ denotes the full sequence of observed daily log returns, $$\lambda$$ represents the HMM parameters, and $$\hat{\lambda}$$ denotes the parameter values estimated from the data. The notation $$\arg\max$$ refers to the parameter values that produce the largest likelihood.
-The Viterbi algorithm then identified the most likely sequence of hidden regimes:
-$$
-\hat{S}_{1:T}=\arg\max_{s_{1:T}}P(S_{1:T}=s_{1:T}\mid R_{1:T},\hat{\lambda}).
-$$
-In this equation, $$S_{1:T}$$ represents a possible sequence of hidden regimes, while $$\hat{S}_{1:T}$$ is the sequence selected by the Viterbi algorithm.
+The Baum-Welch algorithm estimated the HMM parameters by maximizing the likelihood of the observed returns, following the likelihood maximization in Equation (9), with the simulated observations replaced by the real return sequence.
+Here, \(R_{1:T}\) denotes the full sequence of observed daily log returns, \(\lambda\) represents the HMM parameters, and \(\hat{\lambda}\) denotes the parameter values estimated from the data. The notation \(\arg\max\) refers to the parameter values that produce the largest likelihood.
+The Viterbi algorithm then identified the most likely sequence of hidden regimes using the decoding procedure in Equation (10), with \(S_t\) and \(R_t\) denoting the real-data states and returns.
+In this notation, \(S_{1:T}\) represents a possible sequence of hidden regimes, while \(\hat{S}_{1:T}\) is the sequence selected by the Viterbi algorithm.
 
 ### Results and Interpretation
 The estimated emission distributions in Appendix 1.10 categorize the three market regimes according to their returns(mean) and volatility(variance) characteristics:
@@ -324,13 +313,7 @@ Both the matrices show similar patterns in terms of the persistency of regimes: 
 However, the individual values for each state differ slightly between the matrices. The absolute mean difference between all the 9 transition probabilities is 0.0435, however if we just consider the diagonal entries then the percentage increases to 0.065.
 This shows that the Viterbi sequence, although not the ground truth, shows slightly greater persistence than the HMM estimates.
 
-The expected duration of regime \(i\) is calculated as:
-
-\[
-E[D_i]=\frac{1}{1-\hat{p}_{ii}}.
-\]
-
-Here, \(\hat{p}_{ii}\) is the estimated probability of remaining in regime \(i\) from one trading day to the next. A larger value of \(\hat{p}_{ii}\) indicates greater persistence and therefore a longer expected duration.
+The expected duration of regime \(i\) is calculated using Equation (7), replacing the simulated transition probability \(A_{ii}\) with the estimated probability \(\hat{p}_{ii}\). Here, \(\hat{p}_{ii}\) is the estimated probability of remaining in regime \(i\) from one trading day to the next. A larger value of \(\hat{p}_{ii}\) indicates greater persistence and therefore a longer expected duration.
 According to the estimated transition matrix:
 
 - **Intermediate positive-return regime:** Approximately 9.78 trading days.

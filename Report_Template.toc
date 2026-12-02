@@ -16,11 +16,11 @@
 \contentsline {section}{\numberline {4}Conclusion}{12}{section.4}%
 \contentsline {section}{\numberline {5}Appendix}{12}{section.5}%
 \contentsline {subsection}{\numberline {5.1}Simulated-study figures}{12}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Real-data figures}{13}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Code}{22}{subsection.5.3}%
-\contentsline {subsubsection}{\numberline {5.3.1}Simulation HMM code}{22}{subsubsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.2}Real-data figures}{15}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Code}{21}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Simulation HMM code}{21}{subsubsection.5.3.1}%
 \contentsline {subsubsection}{\numberline {5.3.2}Real-data HMM code}{25}{subsubsection.5.3.2}%
 \contentsline {subsubsection}{\numberline {5.3.3}Simulation plotting code}{34}{subsubsection.5.3.3}%
 \contentsline {subsubsection}{\numberline {5.3.4}Results-saving code}{35}{subsubsection.5.3.4}%
-\contentsline {subsubsection}{\numberline {5.3.5}Real-data validation code}{38}{subsubsection.5.3.5}%
+\contentsline {subsubsection}{\numberline {5.3.5}Real-data validation code}{37}{subsubsection.5.3.5}%
 \contentsline {section}{\numberline {6}References}{39}{section.6}%
