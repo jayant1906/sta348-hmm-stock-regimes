@@ -1,0 +1,26 @@
+\contentsline {section}{\numberline {1}Introduction}{4}{section.1}%
+\contentsline {section}{\numberline {2}Review of the Topic}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Markov Chains}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Hidden Markov Models}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Algorithms}{6}{subsection.2.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}Baum-Welch Algorithm}{6}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}Viterbi Algorithm}{6}{subsubsection.2.3.2}%
+\contentsline {section}{\numberline {3}Application}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Simulation Study}{7}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}Simulation setup}{7}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}Results and Interpretation}{8}{subsubsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.2}Real Stock Market Application}{9}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Real Data Setup}{9}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Data Preparation and Model Fitting}{10}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}Results and Interpretation}{11}{subsubsection.3.2.3}%
+\contentsline {section}{\numberline {4}Conclusion}{13}{section.4}%
+\contentsline {section}{\numberline {5}Appendix}{14}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Simulated-study figures}{14}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Real-data figures}{16}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Code}{19}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Simulation HMM code}{19}{subsubsection.5.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.2}Real-data HMM code}{26}{subsubsection.5.3.2}%
+\contentsline {subsubsection}{\numberline {5.3.3}Simulation plotting code}{36}{subsubsection.5.3.3}%
+\contentsline {subsubsection}{\numberline {5.3.4}Results-saving code}{38}{subsubsection.5.3.4}%
+\contentsline {subsubsection}{\numberline {5.3.5}Real-data validation code}{40}{subsubsection.5.3.5}%
+\contentsline {section}{\numberline {6}References}{41}{section.6}%

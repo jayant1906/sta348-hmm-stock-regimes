@@ -1,13 +1,23 @@
 ---
 title: "Hidden Markov Models for Stock Market Regime Detection"
 author: "Jayant Saini, Udayan Sablok, Pranshu Sharma"
-date: "`r Sys.Date()`" #  
+date: "`r Sys.Date()`"
 output:
   pdf_document:
-      number_sections: true
+    number_sections: true
+    keep_tex: true
 header-includes: |
   \usepackage{listings}
-  \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible}
+  \lstset{
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    literate=
+      {–}{{--}}1
+      {±}{{$\pm$}}1
+      {∞}{{$\infty$}}1
+  }
 linestretch: 1.5
 ---
 
@@ -90,7 +100,7 @@ These three components together define a Hidden Markov Model:
 
 Visually, the Hidden Markov Model looks as follows:
 
-```{r hmm-diagram, echo=FALSE, dev="pdf", fig.width=9, fig.height=4.2, fig.align="center", fig.cap="Structure of a Hidden Markov Model"}
+```{r hmm-diagram, echo=FALSE, cache=FALSE, dev="pdf", fig.width=9, fig.height=4.2, fig.align="center", fig.cap="Structure of a Hidden Markov Model"}
 par(mar = c(0, 0, 0, 0), xpd = NA)
 plot.new()
 plot.window(xlim = c(0, 10), ylim = c(0, 5))

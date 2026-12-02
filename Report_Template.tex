@@ -1,0 +1,813 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{setspace}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible}
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Hidden Markov Models for Stock Market Regime Detection},
+  pdfauthor={Jayant Saini, Udayan Sablok, Pranshu Sharma},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Hidden Markov Models for Stock Market Regime Detection}
+\author{Jayant Saini, Udayan Sablok, Pranshu Sharma}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+
+\setstretch{1.5}
+\newpage 
+\tableofcontents 
+\newpage
+
+\newpage
+
+\section{Introduction}\label{introduction}
+
+Financial markets do not behave consistently over time, as periods of
+growth, decline, stability, and high volatility can occur under
+different market conditions. To describe these market conditions more
+precisely, we define three market regimes: bull, bear and
+consolidation/sideways. A bear market regime occurs when stock prices
+decline by 20\% or more from a recent peak over a sustained period of
+time. A bull market regime occurs when stock prices rise 20\% or more
+from a recent low over a sustained period of time. A sideways market
+regime occurs when stock prices fluctuate up and down within a narrow
+range. An important distinction is that these market regimes are not
+directly observable. We can observe stock prices and returns, but we
+cannot directly observe whether the market is currently in a bull, bear,
+or sideways regime.
+
+Due to the ``hidden'' nature of the stock market regimes, Hidden Markov
+Models provide a helpful framework for identifying and analysing these
+unobservable regimes. Hidden Markov models can be used to identify the
+likelihood of moving between market regimes and the signals given by the
+market (stock-prices) that define each state. The primary objective of
+this project is to use both simulated and real-world stock-market data
+to fit a Hidden Markov Model, and interpret the characteristics and
+transition probabilities of the regimes it identifies.
+
+The rest of this project is as follows. Section 2 reviews the theory of
+Markov chains and Hidden Markov Models. Section 3 presents the
+simulation study and real stock-market data application (all code and
+outputs will be in an Appendix). Section 4 summarizes the main findings
+and limitations of the project, followed by References in section 5.
+
+\section{Review of the Topic}\label{review-of-the-topic}
+
+A Hidden Markov Model is a model where we observe a sequence of
+emissions, in this case stock market returns; however, the sequence of
+states the model went through to generate these emissions is unknown,
+i.e., hidden. In our project, the hidden states are stock market
+regimes, as we cannot directly observe them but must instead infer them
+from stock market data. Hidden Markov Models are built on the theory of
+Markov Chains, i.e.~the hidden states follow the Markov assumption. To
+understand how HMMs can be applied to stock market regime detection, we
+first review the fundamentals of Markov chains, then introduce Hidden
+Markov Models and their applications to stock markets.
+
+\subsection{Markov Chains}\label{markov-chains}
+
+A markov chain models transition between states under the assumption of
+the Markov property. \[
+P(X_{t+1}=j\mid X_t=i,\ldots,X_0)
+=
+P(X_{t+1}=j\mid X_t=i) \tag{3}
+\] The transition probabilities are modelled by the transition matrix
+(P) which is defined as: \[
+P_{ij}=P(X_{t+1}=j\mid X_t=i),
+\qquad
+\sum_j P_{ij}=1. \tag{4}
+\] For the purpose of this project, we will be using a finite state,
+time-homogeneous Markov chain. The states in the Markov Chain will
+represent stock market regimes i.e.~bull, bear and sideways
+(finite-state Markov chain). The transition matrix for our project will
+define the probabilities of moving between these states over time.
+
+\subsection{Hidden Markov Models}\label{hidden-markov-models}
+
+Hidden Markov Models are an extension of the Markov Chain framework
+where the underlying states are unobservable i.e.~hidden and can only be
+inferred through observable data. Each of the underlying ``hidden''
+states generates output according to a probability distribution which is
+known as the emission distribution. The outputs generated by the states
+are directly observable. In our project the hidden states we aim to
+identify are as follows: bull, bear, and sideways, i.e.~the hidden
+states represent market regimes, and the observations from each hidden
+state we collect are stock market returns.
+
+Hidden Markov Models have three main components:
+
+\begin{enumerate}
+\item \textbf{Transition Matrix (A):} Represents the probabilities of transitioning between hidden states.
+\item \textbf{Emission Distribution (B):} Describes the probability distribution of stock market returns (observed values) within each hidden state.
+\item \textbf{Initial Distribution ($\pi$):} Represents the probability of starting in a hidden regime.
+\end{enumerate}
+
+These three components together define a Hidden Markov Model: \[
+\lambda = (A, B, \pi). \tag{1}
+\]
+
+Visually, the Hidden Markov Model looks as follows:
+
+\begin{figure}
+
+{\centering \includegraphics{Report_Template_files/figure-latex/hmm-diagram-1} 
+
+}
+
+\caption{Structure of a Hidden Markov Model}\label{fig:hmm-diagram}
+\end{figure}
+
+The horizontal arrows represent transitions between hidden states which
+are based on the transition matrix A. The vertical arrows represent
+observations generated by each state according to the emission
+distribution B.
+
+Since stock market returns are continuous observations, our project
+models the emission distributions using a Gaussian distribution. In the
+Gaussian distribution each hidden state i.e.~market regime has a mean
+and variance. The use of the Gaussian emission distribution for hidden
+states is defined mathematically as: \[
+Y_t \mid X_t=i \sim \mathcal{N}(\mu_i,\sigma_i^2) \tag{2}
+\]
+
+\begin{itemize}
+\item $Y_t$: observed stock market return at time $t$.
+\item $X_t=i$: the hidden state $i$ the market is currently in.
+\item $\mu_i$: mean of stock market returns in state $i$.
+\item $\sigma_i^2$: variance of stock market returns in state $i$.
+\end{itemize}
+
+\subsection{Algorithms}\label{algorithms}
+
+To estimate the parameters of the Hidden Markov Model and identify the
+market regimes i.e.~the hidden states, our project uses 2 algorithms:
+the Baum--Welch algorithm and the Viterbi algorithm.
+
+\subsubsection{Baum-Welch Algorithm}\label{baum-welch-algorithm}
+
+The Baum-Welch algorithm finds the likelihood maximizing parameters of a
+Hidden Markov Model using the observed data. The algorithm is a type of
+Expectation-Maximization algorithm which updates transition
+probabilities, emission distribution parameters (mean and variance), and
+initial probabilities (\(\pi\)) to increase the likelihood of the
+observed sequence until convergence. In our project, we use the
+Baum-Welch algorithm while fitting the Hidden Markov Model on real and
+simulated stock market returns to estimate model parameters.
+
+\subsubsection{Viterbi Algorithm}\label{viterbi-algorithm}
+
+The Viterbi Algorithm is a dynamic programming technique used in the
+context of Hidden Markov Models to uncover the most likely sequence of
+hidden states given a sequence of ordered data. In our project, the
+algorithm is used to uncover the sequence of market regimes based on
+observed stock returns.
+
+\section{Application}\label{application}
+
+\subsection{Simulation Study}\label{simulation-study}
+
+We first conducted a simulation study to evaluate the effectiveness of
+HMMs in identifying market regimes. The true hidden states and model
+parameters were known, therefore the performance of the model was
+evaluated by comparing the estimated parameters and hidden states to the
+`ground truth'.
+
+\subsubsection{Simulation setup}\label{simulation-setup}
+
+We simulated a sequence of 2000 daily stock market returns with a
+time-homogeneous Markov Chain which served as the `ground truth' for our
+investigation. The sample space for the simulation was
+\[S = \{0,1,2\} \tag{5}\] corresponding to: bull, bear and sideways
+respectively. The initial distribution \(\pi\) was uniform
+i.e.~\[\pi = \left(\frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right) \tag{6}.\]
+Subsequent states were generated using the transition matrix \(A\) in
+Appendix 1.6. The transition matrix was chosen to reflect the persistent
+nature of stock market regimes. Zakamulin (2023) found that bull and
+bear markets lasted an average of 25 and 17 months, respectively. To
+highlight the phenomenon where market regimes tend to last for long, we
+assigned higher probabilities to the diagonal entries of the transition
+matrix. Let \(D_i\) be the number of consecutive days spent in regime i.
+Note that the probability of leaving regime \(i\) is \(1-A_{ii}\). Thus,
+\[
+D_i \sim \text{Geometric}(1-A_{ii})
+\quad \text{and} \quad
+E[D_i]=\frac{1}{1-A_{ii}} \tag{7}
+\] Daily stock market returns were then generated based on the hidden
+state sequence using Gaussian Emissions. The mean and variance
+associated with each market regime are given in Appendix 1.1. \[
+Y_t=\mu_{X_t}+\sigma_{X_t}Z_t,
+\qquad Z_t\overset{\text{i.i.d.}}{\sim}\mathcal{N}(0,1) \tag{8}
+\] 10 3-state Gaussians HMMs were then fitted to the simulated returns
+using random initializations. Each model estimated its parameters using
+the Baum-Welch algorithm. The parameters being estimated were:
+transition matrix \(A\), initial state distribution \(\pi\), mean
+\(\mu_i\) and variances \(\sigma_i^2\). The model with the highest
+log-likelihood i.e.~best-fit to the simulated returns was selected. \[
+\hat{\lambda}=\arg\max_{\lambda} f(Y_{1:T}\mid\lambda) \tag{9}
+\] The Viterbi algorithm was then used for hidden-state recovery: \[
+\hat{X}_{1:T}=\arg\max_{x_{1:T}}
+P(X_{1:T}=x_{1:T}\mid Y_{1:T},\hat{\lambda}) \tag{10}
+\]
+
+\subsubsection{Results and
+Interpretation}\label{results-and-interpretation}
+
+The performance of the fitted HMM was evaluated by its ability to
+recover the true hidden state sequence and model parameters. The
+proportion of correctly identified market regimes was calculated as: \[
+\text{Accuracy}=\frac{1}{T}\sum_{t=1}^{T}
+\mathbf{1}\{\hat{X}_t=X_t\} \tag{11}
+\] where \(\hat{X}_t\) and \(X_t\) represent the predicted and true
+market regimes at time \(t\), respectively. The best performing model
+had an accuracy of 0.9205 or 92.05\% i.e.~1841 out of 2000 observations.
+This is reflected in the diagonal entries of the confusion matrix
+(correct entries) in Appendix 1.5. The sideways regime was identified
+most accurately with 785/813 correct observation. The bull and bear
+regimes were also identified accurately with 630/710 and 426/477 correct
+detections, however some bull regimes were wrongly classified as bear,
+and some bear regimes were mainly classified as sideways. Overall, the
+confusion matrix has less off-diagonal values which indicates that the
+model captured the market regimes accurately. The few
+mis-classifications most likely occurred at times when there was a
+transition between regimes. This phenomenon is evidenced by the
+true-versus-predicted state plot in Appendix 1.4. The highest error-rate
+for the models occurs near transition points (27.9\%) than at stable
+periods (3.4\%). This can be attributed to overlapping emission
+distributions and the difficulty of identifying the exact timing of
+regime transitions.
+
+In addition to recovering the hidden states, the model also estimated
+the underlying HMM parameters: transition matrix \(A\), initial state
+distribution \(\pi\), mean \(\mu_i\) and variances \(\sigma_i^2\). The
+estimated means and variances were very close to the true values
+(Appendix 1.1): \[
+\begin{array}{c|cc|cc}
+& \multicolumn{2}{c|}{\text{Mean}} & \multicolumn{2}{c}{\text{Variance}} \\
+\text{Regime} & \mu_i & \hat{\mu}_i & \sigma_i^2 & \hat{\sigma}_i^2 \\
+\hline
+\text{Bull} & 0.00500 & 0.00522 & 2.50\times10^{-5} & 2.483\times10^{-5} \\
+\text{Bear} & -0.00500 & -0.00482 & 1.00\times10^{-4} & 1.053\times10^{-4} \\
+\text{Sideways} & 0 & -0.000014 & 4.00\times10^{-6} & 3.948\times10^{-6}
+\end{array} \tag{12}
+\] The average relative difference across parameters with nonzero true
+values was approximately 3.1\% which is negligible, thus indicating
+close agreement between the estimated and true emission parameters.
+
+The estimated transition matrix was extremely similar to the true
+simulated transition matrix as seen in Appendix 1.6. The largest
+difference between the estimated and true transition matrix occurred in
+the bear-regime transitions where
+\[A_{\text{bear,bear}} = 0.920\quad \text{vs.} \quad\hat{A}_{\text{bear,bear}} = 0.902 \tag{13}\].
+This is an underestimation of 1.77 percentage points which is
+negligible. The diagonal entries were also estimated accurately:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Bull:} \(0.949\) estimated versus \(0.950\) true
+\item
+  \textbf{Bear:} \(0.902\) estimated versus \(0.920\) true
+\item
+  \textbf{Sideways:} \(0.942\) estimated versus \(0.940\) true
+\end{itemize}
+
+Using the expected time per regime formula we also obtained accurate
+results for the number of consecutive days spent in regime \(i\).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Bull:} 20.00 true days versus 19.64 estimated days
+\item
+  \textbf{Bear:} 12.50 true days versus 10.23 estimated days
+\item
+  \textbf{Sideways:} 16.67 true days versus 17.34 estimated days
+\end{itemize}
+
+The model captured the transition matrix and regime persistence well,
+although it slightly underestimated the duration of bear regimes (18.2\%
+difference).
+
+Overall, the HMM recovered the hidden regimes and estimated the
+parameters highly accurately. There were however some
+mis-classifications near regime changes and the model slightly
+underestimated the duration of the bear regimes.
+
+\subsection{Real Stock Market
+Application}\label{real-stock-market-application}
+
+Following the simulation study, we applied a Hidden Markov Model to
+real-stock market returns to identify their effectiveness in identifying
+market regimes. Unlike the simulated study, the true market regimes are
+unknown, and therefore the estimated regimes are based on the estimated
+emission parameters and transition probabilities.
+
+\subsubsection{Real Data Setup}\label{real-data-setup}
+
+We applied a Gaussian Hidden Markov Model to the daily adjusted prices
+for Apple Inc.~(AAPL) from January 4th 2010 to December 31st 2025 as
+seen in Appendices 1.7 and 1.8. This data was obtained from Yahoo
+Finance giving us 4025 observations. We used adjusted closing prices to
+account for phenonmenon such as stock splits and dividends. Daily log
+returns were calculated using:
+\[R_t=\log\left(\frac{P_t}{P_{t-1}}\right),\] \[P_{t}\] is the adjusted
+closing price on day \[t\]. The daily log returns were the `observed
+emissions' in the HMM. Unlike the simulation study, the true regimes in
+the data are unknown, and thus cannot be evaluated using classification
+accuracy and conusion matrix scores. Therefore, we evaluated the results
+using estimated mean returns, variances, and transition probabilities.
+
+\subsubsection{Data Preparation and Model
+Fitting}\label{data-preparation-and-model-fitting}
+
+To prepare the data, the adjusted closing prices were sorted by trading
+date and then cleaned (duplicate dates, missing values, and negative
+prices). Each return was then modelled according to the hidden market
+regime: \[R_t \mid S_t=i \sim \mathcal{N}(\mu_i,\sigma_i^2)\] \[S_t\] is
+the unobserved regime at time \[t\] and \[\mu_i\] and \[\sigma_i^2\] are
+the parameters of the Gaussian distribution associated with regime
+\[i\]. The hidden regimes were assumed to follow a time-homogeneous
+Markov chain. We fitted a 3-state Gaussian HMM to Apple log returns.
+After testing multiple initializations, the model with the highest
+log-likelihood was chosen. The Baum-Welch algorithm estimated the HMM
+parameters by maximizing the likelihood of the observed returns: \[
+\hat{\lambda}=\arg\max_{\lambda}P(R_{1:T}\mid\lambda).
+\] Here, \[R_{1:T}\] denotes the full sequence of observed daily log
+returns, \[\lambda\] represents the HMM parameters, and
+\[\hat{\lambda}\] denotes the parameter values estimated from the data.
+The notation \[\arg\max\] refers to the parameter values that produce
+the largest likelihood. The Viterbi algorithm then identified the most
+likely sequence of hidden regimes: \[
+\hat{S}_{1:T}=\arg\max_{s_{1:T}}P(S_{1:T}=s_{1:T}\mid R_{1:T},\hat{\lambda}).
+\] In this equation, \[S_{1:T}\] represents a possible sequence of
+hidden regimes, while \[\hat{S}_{1:T}\] is the sequence selected by the
+Viterbi algorithm.
+
+\subsubsection{Results and
+Interpretation}\label{results-and-interpretation-1}
+
+The estimated emission distributions in Appendix 1.10 categorize the
+three market regimes according to their returns(mean) and
+volatility(variance) characteristics: These emission parameters were
+estimated by the Baum-Welch algorithm during the HMM fitting process.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{State 0 (medium-volatility positive):} Mean daily return
+  \(=0.000577\); standard deviation \(=0.01847\).
+\item
+  \textbf{State 1 (high-volatility negative):} Mean daily return
+  \(=-0.004213\); standard deviation \(=0.04122\).
+\item
+  \textbf{State 2 (low-volatility positive):} Mean daily return
+  \(=0.002049\); standard deviation \(=0.00926\). State 1 is bear-like
+  because it combines negative returns with the highest volatility, as
+  is indicative of a bear market. State 2 is bull-like because it has
+  the largest positive return and lowest volatility, similar to bull
+  markets. These interpretations are consistent with the findings of
+  Maheu and McCurdy (2000), who characterized bull markets as
+  high-return, low-volatility regimes and bear markets as low-return,
+  high-volatility regimes. State 0 however has a positive mean return
+  and intermediate volatility, which is not consistent with a sideways
+  regime as the average return should be close to 0.
+\end{itemize}
+
+The decoded price series in Appendix 1.11 shows when each estimated
+regime occurred throughout the AAPL sample using the Viterbi algorithm.
+- \textbf{Bear-like regime (State 1):} Appeared during relatively short
+periods of sharp decline, including early 2020, late 2018, and parts of
+2022. It occurred for 135 trading days across 17 visits. -
+\textbf{Intermediate positive-return regime (State 0):} Appeared for
+2,145 trading days. - \textbf{Bull-like regime (State 2):} Appeared for
+1,743 trading days. The decoded sequence shows that the model assigns
+most probabilities to the states with the positive returns (states 0 and
+1). This indicates that the majority of the observed returns are
+explained by the emission distributions of state 1 and 2. The bear-like
+regime i.e.~state 1 appears in clusters which indicates that HMMs can
+capture temporary periods of high volatility and negative return
+behavior.
+
+The transition matrix in Appendix 1.13 estimates the probability of
+movement of the HMM between trading days. The probabilities on the
+diagonal are the probabilities of staying within the same state.
+According to the estimated transition matrix, the bull-like regime is
+the most persistent according to the HMM, with a stay probability of
+approximately (0.912). Furthermore, due to its high volatility the
+bear-like regime is the most likely to switch, with a stay probability
+of approximately (0.809), as also evidenced by Maheu and McCurdy (2000).
+Furthermore, switching from the bear-regime to the intermediate
+positive-return regime occurs with a probability of (0.191), which
+indicates that the HMM treats the regime as its own distinct state.
+Transitions into the bear-like regime are relatively uncommon, with
+probabilities of approximately (0.024) from the intermediate
+positive-return regime and (0.000013) from the bull-like regime. This is
+consistent with real market trends, wherein bear markets are usually
+entered infrequently and characterize high market stress. Since the true
+market regimes are unobserved we can compare the transition matrix in
+Appendix 1.13 to the empirical transition frequencies from the
+Viterbi-decoded sequence in Appendix 1.18. Both the matrices show
+similar patterns in terms of the persistency of regimes: bull-like is
+the most persistent and bear-like is more likely to switch. However, the
+individual values for each state differ slightly between the matrices.
+The absolute mean difference between all the 9 transition probabilities
+is 0.0435, however if we just consider the diagonal entries then the
+percentage increases to 0.065. This shows that the Viterbi sequence,
+although not the ground truth, shows slightly greater persistence than
+the HMM estimates.
+
+The expected duration of regime (i) is calculated as:
+
+\[
+E[D_i]=\frac{1}{1-\hat{p}_{ii}}.
+\]
+
+Here, \(\hat{p}_{ii}\) is the estimated probability of remaining in
+regime (i) from one trading day to the next. A larger value of
+\(\hat{p}_{ii}\) indicates greater persistence and therefore a longer
+expected duration. According to the estimated transition matrix: -
+\textbf{Intermediate positive-return regime:} Approximately 9.78 trading
+days. - \textbf{Bear-like regime:} Approximately 5.25 trading days. -
+\textbf{Bull-like regime:} Approximately 11.40 trading days. According
+to the Viterbi empirical transition matrix: - \textbf{Intermediate
+positive-return regime:} Approximately 32.50 trading days. -
+\textbf{Bear-like regime:} Approximately 7.94 trading days. -
+\textbf{Bull-like regime:} Approximately 34.86 trading days. We can see
+that the estimated duration of the intermediate positive-return regime
+and the bull-like regime have been heavily underestimated by the HMM.
+This discrepancy suggests that the estimated transition matrix suggests
+more frequent switching than the viterbi-decoded sequence for regimes
+that show a positive return.
+
+Overall, the HMM identified Apple return regimes with different mean
+returns and volatility levels fairly well i.e.~the bull and bear market.
+However, it was not able to correctly identify the mean return and
+volatility level associated with a sideways market. Compared with the
+Viterbi-decoded sequence the HMM produced a similar transition matrix
+but underestimated the durations of some of the regimes. Overall, the
+model cannot be validated against an objective ground truth, however the
+model still provides a useful statistical description of Apple's
+changing market regimes over the last 15 years.
+
+\section{Conclusion}\label{conclusion}
+
+Overall, we can conclude two main points from our findings. The
+simulation study showed that HMMs can recover hidden stock market
+regimes, estimate their emission parameters, and transition
+probabilities well. However, in the real world, HMMs fail to reach the
+accuracy levels of a simulated environment, possibly due to external
+factors such as human psyche, market forces, and more coming into play.
+Having said that, even in the real world, HMMs provide a reasonable
+level of accuracy to the effect that they can be a useful tool in market
+regime analysis. To further improve accuracy in real-world scenarios, we
+could make multiple improvements such as:
+
+\begin{itemize}
+\tightlist
+\item
+  Use non-Gaussian emission distributions to better capture extreme
+  returns and heavy tails.
+\item
+  Allow volatility and transition probabilities to vary over time.
+\item
+  Include additional market variables, such as trading volume, interest
+  rates, or other financial indicators.
+\item
+  Compare different numbers of hidden states using model-selection
+  criteria and interpretability.
+\item
+  Use out-of-sample testing to evaluate whether the identified regimes
+  have predictive value. These improvements could produce a more
+  flexible model and provide a stronger assessment of whether HMMs can
+  describe and predict changing market conditions.
+\end{itemize}
+
+\section{Appendix}\label{appendix}
+
+\subsection{Simulated-study figures}\label{simulated-study-figures}
+
+\textbf{Appendix 1.1: True emission parameters}
+
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Regime & True mean \(\mu_i\) & True variance \(\sigma_i^2\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bull & 0.00500 & \(2.50 \times 10^{-5}\) \\
+Bear & -0.00500 & \(1.00 \times 10^{-4}\) \\
+Sideways & 0 & \(4.00 \times 10^{-6}\) \\
+\end{longtable}
+
+This table reports the true Gaussian emission parameters used to
+generate the simulated returns.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/returns_by_true_regime.png}
+\caption{Appendix 1.2: Simulated returns by true regime.}
+\end{figure}
+
+This figure shows the simulated daily returns grouped by their true
+underlying market regime.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/returns_by_predicted_regime.png}
+\caption{Appendix 1.3: Simulated returns by predicted regime.}
+\end{figure}
+
+This figure shows the same returns grouped according to the regimes
+predicted by the fitted HMM.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/true_vs_predicted_states.png}
+\caption{Appendix 1.4: True versus predicted hidden states.}
+\end{figure}
+
+This figure compares the true and predicted regime sequences over time,
+highlighting classification errors and regime transitions.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.65\textwidth,height=\textheight]{figures/confusion_matrix.png}
+\caption{Appendix 1.5: Confusion matrix for true and predicted regimes.}
+\end{figure}
+
+This figure summarizes the number of correct classifications and
+misclassifications for each true and predicted regime.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/transition_matrices.png}
+\caption{Appendix 1.6: True and estimated transition matrices.}
+\end{figure}
+
+This figure compares the transition probabilities used to simulate the
+data with those estimated by the HMM.
+
+\subsection{Real-data figures}\label{real-data-figures}
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/real/01_stock_price.png}
+\caption{Appendix 1.7: AAPL adjusted closing prices.}
+\end{figure}
+
+This figure shows the adjusted closing price of AAPL from January 2010
+through December 2025.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/real/02_daily_returns.png}
+\caption{Appendix 1.8: AAPL daily log returns.}
+\end{figure}
+
+This figure shows the daily log returns calculated from consecutive
+adjusted closing prices.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/real/03_return_distribution.png}
+\caption{Appendix 1.9: Distribution of AAPL daily log returns.}
+\end{figure}
+
+This figure displays the empirical distribution of the AAPL daily log
+returns and highlights the variation and extreme observations in the
+sample.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/real/04_emission_distributions.png}
+\caption{Appendix 1.10: Estimated Gaussian emission distributions.}
+\end{figure}
+
+This figure compares the observed return distribution with the Gaussian
+emission distributions estimated for the three hidden regimes.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/real/05_stock_price_by_regime.png}
+\caption{Appendix 1.11: AAPL price by decoded regime.}
+\end{figure}
+
+This figure shows the AAPL price series coloured according to the regime
+assigned by the Viterbi algorithm.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/real/06_returns_by_regime.png}
+\caption{Appendix 1.12: AAPL daily returns by decoded regime.}
+\end{figure}
+
+This figure groups the daily returns according to their Viterbi-decoded
+regime, showing the differences in return behaviour across states.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/real/07_transition_matrix.png}
+\caption{Appendix 1.13: Estimated transition matrix.}
+\end{figure}
+
+This figure displays the transition probabilities estimated by the HMM
+between the three hidden regimes.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/real/08_regime_durations.png}
+\caption{Appendix 1.14: Expected and empirical regime durations.}
+\end{figure}
+
+This figure compares the model-implied expected duration of each regime
+with the average duration observed in the Viterbi-decoded sequence.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/real/09_stationary_distribution.png}
+\caption{Appendix 1.15: Stationary and empirical regime proportions.}
+\end{figure}
+
+This figure compares the long-run regime proportions implied by the HMM
+with the proportions observed in the decoded sequence.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/real/10_aic_bic_comparison.png}
+\caption{Appendix 1.16: AIC and BIC model comparison.}
+\end{figure}
+
+This figure compares AIC and BIC across models with different numbers of
+hidden states; lower values indicate a preferred model under the
+corresponding criterion.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/real/11_predicted_states.png}
+\caption{Appendix 1.17: Viterbi-decoded regime sequence.}
+\end{figure}
+
+This figure shows the most likely hidden-regime sequence assigned to the
+AAPL returns by the Viterbi algorithm.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/real/12_estimated_vs_empirical_transition_matrix.png}
+\caption{Appendix 1.18: Estimated versus empirical regime transitions.}
+\end{figure}
+
+This figure compares the HMM-estimated transition probabilities with
+transition frequencies calculated from the Viterbi-decoded sequence.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{figures/real/12_simulation_transition_comparison.png}
+\caption{Appendix 1.19: Simulation and real-data transition comparison.}
+\end{figure}
+
+This figure compares the transition structures from the simulation study
+with the fitted transition structure from the real AAPL data.
+
+\subsection{Code}\label{code}
+
+The following source files contain the simulation, real-data analysis,
+plotting, result-saving, and validation code used in this project.
+
+\subsubsection{Simulation HMM code}\label{simulation-hmm-code}
+
+\lstinputlisting[language=Python,caption={Simulation, HMM fitting, and regime-recovery code.},label={lst:simulated-data}]{simulated_data.py}
+
+\subsubsection{Real-data HMM code}\label{real-data-hmm-code}
+
+\lstinputlisting[language=Python,caption={AAPL data preparation, HMM fitting, decoding, and real-data results code.},label={lst:real-data}]{real_data.py}
+
+\subsubsection{Simulation plotting code}\label{simulation-plotting-code}
+
+\lstinputlisting[language=Python,caption={Functions used to create the simulation-study figures.},label={lst:plot-results}]{plot_results.py}
+
+\subsubsection{Results-saving code}\label{results-saving-code}
+
+\lstinputlisting[language=Python,caption={Functions used to save simulation results, tables, and figures.},label={lst:save-results}]{save_results.py}
+
+\subsubsection{Real-data validation
+code}\label{real-data-validation-code}
+
+\lstinputlisting[language=Python,caption={Offline numerical and plotting checks for the real-data analysis.},label={lst:test-real-data}]{test_real_data.py}
+
+\section{References}\label{references}
+
+Borst, David. ``Detecting Market Regimes: Hidden Markov Model.''
+\emph{Medium}, 26 Aug.~2025,
+\url{https://datadave1.medium.com/detecting-market-regimes-hidden-markov-model-2462e819c72e}.
+
+Hayes, Adam. ``Sideways Markets Explained: Trading Tactics and
+Benefits.'' \emph{Investopedia}, 21 May 2026,
+\url{https://www.investopedia.com/terms/s/sidewaysmarket.asp}.
+
+Maheu, John M., and Thomas H. McCurdy. ``Identifying Bull and Bear
+Markets in Stock Returns.'' \emph{Journal of Business \& Economic
+Statistics}, vol.~18, no. 1, 2000, pp.~100--112.
+\url{https://www.tandfonline.com/doi/abs/10.1080/07350015.2000.10524851}.
+
+Kristensen, Nils August Maegaard, and Jens Bastian Arildsen.
+\emph{Dynamic Asset Allocation with Regime-Switching Models}. Copenhagen
+Business School, 2025.
+\url{https://research-api.cbs.dk/ws/portalfiles/portal/119276445/2122043_Dynamic_Asset_Allocation_with_Regime_Switching_Models.pdf}.
+
+Zakamulin, Valeriy. ``Revisiting the Duration Dependence in the US Stock
+Market Cycles.'' \emph{Applied Economics}, vol.~55, no. 4, 2023,
+pp.~357--368. \url{https://doi.org/10.1080/00036846.2022.2089344}.
+
+The MathWorks, Inc.~(n.d.). \emph{Hidden Markov models (HMM).} MATLAB \&
+Simulink. Retrieved November 16, 2026, from
+\url{https://es.mathworks.com/help/stats/hidden-markov-models-hmm.html}
+
+QuestDB. ``Market Regime Detection Using Hidden Markov Models.''
+\emph{QuestDB Glossary},
+\url{https://questdb.com/glossary/market-regime-detection-using-hidden-markov-models/}.
+
+Scotiabank Advice+ Team. ``Bull vs.~Bear Market: The Basics Explained.''
+\emph{Scotiabank}, 27 Oct.~2026,
+\url{https://www.scotiabank.com/ca/en/personal/advice-plus/features/posts.bear-vs-bull-market-the-basics.html}.
+
+Stanford Institute for Human-Centered Artificial Intelligence. (n.d.).
+\emph{What is a Markov chain?} Stanford HAI. Retrieved November 16,
+2026, from
+\url{https://hai.stanford.edu/ai-definitions/what-is-a-markov-chain}
+
+\end{document}
