@@ -319,7 +319,8 @@ According to the estimated transition matrix:
 - **Intermediate positive-return regime:** Approximately 9.78 trading days.
 - **Bear-like regime:** Approximately 5.25 trading days.
 - **Bull-like regime:** Approximately 11.40 trading days.  
-  According to the Viterbi empirical transition matrix:
+  
+According to the Viterbi empirical transition matrix:
 
 - **Intermediate positive-return regime:** Approximately 32.50 trading days.
 - **Bear-like regime:** Approximately 7.94 trading days.

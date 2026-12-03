@@ -3,14 +3,14 @@
 \contentsline {subsection}{\numberline {2.1}Markov Chains}{3}{subsection.2.1}%
 \contentsline {subsection}{\numberline {2.2}Hidden Markov Models}{4}{subsection.2.2}%
 \contentsline {subsection}{\numberline {2.3}Algorithms}{5}{subsection.2.3}%
-\contentsline {subsubsection}{\numberline {2.3.1}Baum-Welch Algorithm}{5}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.1}Baum-Welch Algorithm}{6}{subsubsection.2.3.1}%
 \contentsline {subsubsection}{\numberline {2.3.2}Viterbi Algorithm}{6}{subsubsection.2.3.2}%
 \contentsline {section}{\numberline {3}Application}{6}{section.3}%
 \contentsline {subsection}{\numberline {3.1}Simulation Study}{6}{subsection.3.1}%
 \contentsline {subsubsection}{\numberline {3.1.1}Simulation setup}{6}{subsubsection.3.1.1}%
 \contentsline {subsubsection}{\numberline {3.1.2}Results and Interpretation}{7}{subsubsection.3.1.2}%
 \contentsline {subsection}{\numberline {3.2}Real Stock Market Application}{8}{subsection.3.2}%
-\contentsline {subsubsection}{\numberline {3.2.1}Real Data Setup}{8}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.1}Real Data Setup}{9}{subsubsection.3.2.1}%
 \contentsline {subsubsection}{\numberline {3.2.2}Data Preparation and Model Fitting}{9}{subsubsection.3.2.2}%
 \contentsline {subsubsection}{\numberline {3.2.3}Results and Interpretation}{9}{subsubsection.3.2.3}%
 \contentsline {section}{\numberline {4}Conclusion}{11}{section.4}%
