@@ -101,7 +101,7 @@ These three components together define a Hidden Markov Model:
 
 Visually, the Hidden Markov Model looks as follows:
 
-```{r hmm-diagram, echo=FALSE, cache=FALSE, dev="pdf", fig.width=9, fig.height=4.2, fig.align="center", fig.cap="Structure of a Hidden Markov Model"}
+```{r hmm-diagram, echo=FALSE, cache=FALSE, dev="pdf", fig.width=9, fig.height=4.2, fig.align="center", fig.cap="Structure of a Hidden Markov Model", fig.pos="H"}
 par(mar = c(0, 0, 0, 0), xpd = NA)
 plot.new()
 plot.window(xlim = c(0, 10), ylim = c(0, 5))
@@ -318,8 +318,8 @@ According to the estimated transition matrix:
 
 - **Intermediate positive-return regime:** Approximately 9.78 trading days.
 - **Bear-like regime:** Approximately 5.25 trading days.
-- **Bull-like regime:** Approximately 11.40 trading days.
-According to the Viterbi empirical transition matrix:
+- **Bull-like regime:** Approximately 11.40 trading days.  
+  According to the Viterbi empirical transition matrix:
 
 - **Intermediate positive-return regime:** Approximately 32.50 trading days.
 - **Bear-like regime:** Approximately 7.94 trading days.
