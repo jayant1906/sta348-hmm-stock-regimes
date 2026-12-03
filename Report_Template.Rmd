@@ -276,9 +276,19 @@ Therefore, we evaluated the results using estimated mean returns, variances, and
 To prepare the data, the adjusted closing prices were sorted by trading date and then cleaned (duplicate dates, missing values, and negative prices).
 Each return was then modelled according to the hidden market regime using the Gaussian emission model in Equation (2). In this application, \(R_t\) is the observed daily log return and \(S_t\) is the unobserved regime at time \(t\); \(\mu_i\) and \(\sigma_i^2\) are the parameters of the Gaussian distribution associated with regime \(i\).
 The hidden regimes were assumed to follow a time-homogeneous Markov chain. We fitted a 3-state Gaussian HMM to Apple log returns. After testing multiple initializations, the model with the highest log-likelihood was chosen.
+
+$$
+\hat{\lambda}=\arg\max_{\lambda} f(R_{1:T}\mid\lambda)
+$$
+
 The Baum-Welch algorithm estimated the HMM parameters by maximizing the likelihood of the observed returns, following the likelihood maximization in Equation (9), with the simulated observations replaced by the real return sequence.
 Here, \(R_{1:T}\) denotes the full sequence of observed daily log returns, \(\lambda\) represents the HMM parameters, and \(\hat{\lambda}\) denotes the parameter values estimated from the data. The notation \(\arg\max\) refers to the parameter values that produce the largest likelihood.
 The Viterbi algorithm then identified the most likely sequence of hidden regimes using the decoding procedure in Equation (10), with \(S_t\) and \(R_t\) denoting the real-data states and returns.
+
+$$
+\hat{S}_{1:T}=\arg\max_{s_{1:T}}P(S_{1:T}=s_{1:T}\mid R_{1:T},\hat{\lambda})
+$$
+
 In this notation, \(S_{1:T}\) represents a possible sequence of hidden regimes, while \(\hat{S}_{1:T}\) is the sequence selected by the Viterbi algorithm.
 
 ### Results and Interpretation

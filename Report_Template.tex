@@ -420,7 +420,11 @@ parameters of the Gaussian distribution associated with regime \(i\).
 The hidden regimes were assumed to follow a time-homogeneous Markov
 chain. We fitted a 3-state Gaussian HMM to Apple log returns. After
 testing multiple initializations, the model with the highest
-log-likelihood was chosen. The Baum-Welch algorithm estimated the HMM
+log-likelihood was chosen.
+\[
+\hat{\lambda}=\arg\max_{\lambda} f(R_{1:T}\mid\lambda)
+\]
+The Baum-Welch algorithm estimated the HMM
 parameters by maximizing the likelihood of the observed returns,
 following the likelihood maximization in Equation (9), with the
 simulated observations replaced by the real return sequence. Here,
@@ -430,7 +434,11 @@ the parameter values estimated from the data. The notation \(\arg\max\)
 refers to the parameter values that produce the largest likelihood. The
 Viterbi algorithm then identified the most likely sequence of hidden
 regimes using the decoding procedure in Equation (10), with \(S_t\) and
-\(R_t\) denoting the real-data states and returns. In this notation,
+\(R_t\) denoting the real-data states and returns.
+\[
+\hat{S}_{1:T}=\arg\max_{s_{1:T}}P(S_{1:T}=s_{1:T}\mid R_{1:T},\hat{\lambda})
+\]
+In this notation,
 \(S_{1:T}\) represents a possible sequence of hidden regimes, while
 \(\hat{S}_{1:T}\) is the sequence selected by the Viterbi algorithm.
 
@@ -525,14 +533,20 @@ persistence and therefore a longer expected duration. According to the
 estimated transition matrix:
 
 \begin{itemize}
+\tightlist
 \item
   \textbf{Intermediate positive-return regime:} Approximately 9.78
   trading days.
 \item
   \textbf{Bear-like regime:} Approximately 5.25 trading days.
 \item
-  \textbf{Bull-like regime:} Approximately 11.40 trading days.\\
-  According to the Viterbi empirical transition matrix:
+  \textbf{Bull-like regime:} Approximately 11.40 trading days.
+\end{itemize}
+
+According to the Viterbi empirical transition matrix:
+
+\begin{itemize}
+\tightlist
 \item
   \textbf{Intermediate positive-return regime:} Approximately 32.50
   trading days.
